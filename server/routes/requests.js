@@ -6,14 +6,14 @@ const router = express.Router();
 
 // Create a repair request (#6, #19)
 router.post('/', auth, async (req, res) => {
-  const { device_category, brand, model, problem, budget, service_type, image_url } = req.body;
+  const { device_category, brand, model, problem, budget, service_type, image_url, ml_prediction } = req.body;
   if (!device_category || !problem)
     return res.status(400).json({ error: 'device_category and problem are required' });
   const { rows } = await pool.query(
     `INSERT INTO repair_requests
-     (customer_id, device_category, brand, model, problem, budget, service_type, image_url)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
-    [req.user.id, device_category, brand, model, problem, budget, service_type || 'pickup', image_url]);
+     (customer_id, device_category, brand, model, problem, budget, service_type, image_url, ml_prediction)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
+    [req.user.id, device_category, brand, model, problem, budget, service_type || 'pickup', image_url, ml_prediction ? String(ml_prediction).slice(0, 50) : null]);
   res.status(201).json(rows[0]);
 });
 

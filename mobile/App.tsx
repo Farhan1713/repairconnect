@@ -1,3 +1,4 @@
+import TechDirectory from './components/TechDirectory';
 import FadeInCard from './components/FadeInCard';
 import TechMap from './components/TechMap';
 import StarRating from './components/StarRating';
@@ -7,6 +8,8 @@ const fmt = (d: Date) =>
 import { useState, useEffect, useCallback } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, Image } from 'react-native';
 import { pickAndUpload } from './upload';
+import Hero from './Hero';
+import DeviceClassifier from './Classifier';
 import { Picker } from '@react-native-picker/picker';
 import * as SecureStore from 'expo-secure-store';
 import Bookings from './Bookings';
@@ -14,7 +17,7 @@ import Community from './Community';
 import Tutorials from './Tutorials';
 import Verify from './Verify';
 
-const API = 'http://192.168.0.140:5000';
+const API = 'http://30.30.10.200:5000';
 const LIMIT = 5;
 const DEVICES = ['Phone', 'Laptop', 'Tablet', 'TV', 'Refrigerator', 'Washing Machine', 'Other'];
 
@@ -72,7 +75,7 @@ function Login({ onLogin, onRegister }: any) {
 
   return (
     <ScrollView contentContainerStyle={s.box} keyboardShouldPersistTaps="handled">
-      <Text style={s.title}>RepairConnect</Text>
+      <Hero title="RepairConnect" subtitle="Fix it. Fast." />
       <TextInput style={s.input} placeholder="Email" autoCapitalize="none"
         keyboardType="email-address" value={email} onChangeText={setEmail} />
       <TextInput style={s.input} placeholder="Password" secureTextEntry
@@ -256,6 +259,8 @@ function Home({ token, user, onLogout }: any) {
   const [service, setService] = useState('pickup');
   const [photo, setPhoto] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [mlLabel, setMlLabel] = useState('');
+  const [mlBusy, setMlBusy] = useState(false);
   const [items, setItems] = useState<any[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -297,7 +302,7 @@ function Home({ token, user, onLogout }: any) {
       setMsg('');
       setUploading(true);
       const url = await pickAndUpload();
-      if (url) setPhoto(url);
+      if (url) { setPhoto(url); setMlLabel(''); setMlBusy(true); }
     } catch (e: any) {
       setMsg(errText(e));
     } finally {
@@ -316,8 +321,9 @@ function Home({ token, user, onLogout }: any) {
         budget: budget ? parseFloat(budget) : null,
         service_type: service,
         image_url: photo,
+        ml_prediction: mlLabel || null,
       }, token);
-      setBrand(''); setModel(''); setProblem(''); setBudget(''); setPhoto(null);
+      setBrand(''); setModel(''); setProblem(''); setBudget(''); setPhoto(null); setMlLabel('');
       setMsg('Request submitted ✓');
       load(1);
     } catch (e: any) {
@@ -350,7 +356,7 @@ function Home({ token, user, onLogout }: any) {
 
   return (
     <ScrollView contentContainerStyle={s.box} keyboardShouldPersistTaps="handled">
-      <Text style={s.title}>Hello, {user.username}</Text>
+      <Hero title={'Hello, ' + user.username} subtitle={isTech ? 'Technician dashboard' : 'Your repair requests'} />
       <Text style={s.hint}>Role: {user.role}</Text>
       <Btn title="My bookings" onPress={() => setTab('bookings')} light />
       <Btn title="Community" onPress={() => setTab('community')} light />
@@ -372,11 +378,21 @@ function Home({ token, user, onLogout }: any) {
             items={[{ label: 'Pickup', value: 'pickup' }, { label: 'On-site', value: 'onsite' }]} />
           <Btn light title={uploading ? 'Uploading...' : photo ? 'Change photo' : 'Add photo'} onPress={pickPhoto} />
           {!!photo && <Image source={{ uri: photo }} style={s.photo} />}
+          {!!photo && (
+            <DeviceClassifier
+              photoUrl={photo}
+              onResult={(cat: string, label: string) => { if (cat) if (cat) setDevice(cat); setMlLabel(label); setMlBusy(false); }}
+              onError={(m: string) => { setMlBusy(false); setMsg('Auto-detect failed: ' + m); }}
+            />
+          )}
+          {mlBusy && <Text style={s.hint}>Analyzing the photo on your phone...</Text>}
+          {!!mlLabel && <Text style={s.hint}>Detected on device: {mlLabel}</Text>}
           <Btn title="Submit request" onPress={submit} />
         </>
       )}
       {!!msg && <Text style={s.hint}>{msg}</Text>}
 
+      <TechDirectory />
       <Text style={s.label}>{isTech ? 'Open requests' : 'My requests'}</Text>
       {items.length === 0 && <Text style={s.hint}>Nothing here yet</Text>}
       {items.map(r => (

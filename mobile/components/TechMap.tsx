@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { View, Text } from 'react-native';
 import { WebView } from 'react-native-webview';
 
-const API = 'http://192.168.0.140:5000';
+const API = 'http://30.30.10.200:5000';
 
 type Tech = {
   id: number;

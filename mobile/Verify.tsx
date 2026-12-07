@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 
-const API = 'http://192.168.0.140:5000';
+const API = 'http://30.30.10.200:5000';
 
 async function api(path: string, method = 'GET', body?: any, token?: string) {
   const res = await fetch(API + path, {

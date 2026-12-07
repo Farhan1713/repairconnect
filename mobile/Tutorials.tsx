@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, Linking } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
+import { WebView } from 'react-native-webview';
 
-const API = 'http://192.168.0.140:5000';
+const API = 'http://30.30.10.200:5000';
 const LIMIT = 5;
 const DEVICES = ['Phone', 'Laptop', 'Tablet', 'TV', 'Refrigerator', 'Washing Machine', 'Other'];
 
@@ -23,6 +24,18 @@ async function api(path: string, method = 'GET', body?: any, token?: string) {
 const errText = (e: any) =>
   e.message === 'Network request failed' ? 'Cannot reach server' : e.message;
 
+// Turns any YouTube link into an embeddable player page, or null if it isn't a YouTube link
+function embedUrl(url: string): string | null {
+  const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/);
+  return m ? `https://www.youtube.com/embed/${m[1]}?playsinline=1&rel=0` : null;
+}
+
+function playerHtml(embed: string) {
+  return `<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>` +
+    `<body style="margin:0;background:#000"><iframe width="100%" height="100%" src="${embed}" frameborder="0" ` +
+    `allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></body></html>`;
+}
+
 function Btn({ title, onPress, light }: any) {
   return (
     <TouchableOpacity style={[s.btn, light && s.btnLight]} onPress={onPress}>
@@ -40,6 +53,7 @@ export default function Tutorials({ token, canAdd, onBack, onLogout }: any) {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [msg, setMsg] = useState('');
+  const [playing, setPlaying] = useState<number | null>(null);
 
   const load = useCallback(async (p: number, f: string) => {
     try {
@@ -102,7 +116,23 @@ export default function Tutorials({ token, canAdd, onBack, onLogout }: any) {
         <View key={t.id} style={s.card}>
           <Text style={s.cardTitle}>{t.title}</Text>
           <Text style={s.hint}>{t.device_category || 'General'}</Text>
-          <Btn title="Watch video" onPress={() =>
+          <Btn title={playing === t.id ? 'Hide video' : 'Play video'}
+            onPress={() => setPlaying(playing === t.id ? null : t.id)} />
+          {playing === t.id && (embedUrl(t.youtube_url) ? (
+            <View style={s.video}>
+              <WebView
+                style={{ flex: 1 }}
+                originWhitelist={['*']}
+                javaScriptEnabled
+                allowsFullscreenVideo
+                allowsInlineMediaPlayback
+                source={{ baseUrl: 'https://www.youtube.com', html: playerHtml(embedUrl(t.youtube_url)!) }}
+              />
+            </View>
+          ) : (
+            <Text style={s.hint}>This link cannot be played inside the app</Text>
+          ))}
+          <Btn light title="Open in YouTube" onPress={() =>
             Linking.openURL(t.youtube_url).catch(() => setMsg('Cannot open the link'))} />
         </View>
       ))}
@@ -131,4 +161,5 @@ const s = StyleSheet.create({
   cardTitle: { fontWeight: 'bold', marginBottom: 2 },
   pager: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 },
   pageText: { fontWeight: '600' },
+  video: { height: 210, borderRadius: 8, overflow: 'hidden', marginVertical: 6, backgroundColor: '#000' },
 });

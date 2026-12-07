@@ -3,7 +3,7 @@ import { io } from 'socket.io-client';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, Image } from 'react-native';
 import { pickAndUpload } from './upload';
 
-const API = 'http://192.168.0.140:5000';
+const API = 'http://30.30.10.200:5000';
 const LIMIT = 5;
 
 async function api(path: string, method = 'GET', body?: any, token?: string) {
