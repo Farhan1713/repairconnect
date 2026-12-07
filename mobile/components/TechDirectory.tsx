@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity } from 'react-native';
+import tw from 'twrnc';
 import StarRating from './StarRating';
 import FadeInCard from './FadeInCard';
 
-const API = 'http://30.30.10.200:5000';
+const API = 'http://192.168.0.140:5000';
 const LIMIT = 3;
 
 const QUERY = `
@@ -65,10 +66,13 @@ export default function TechDirectory() {
   }, [page, search]);
 
   return (
-    <View style={{ marginVertical: 12 }}>
-      <Text style={{ fontSize: 20, fontWeight: 'bold', marginBottom: 8 }}>
-        Technicians (GraphQL)
-      </Text>
+    <View style={tw`my-3`}>
+      <View style={tw`flex-row items-center mb-2`}>
+        <Text style={tw`text-xl font-bold mr-2`}>Technicians</Text>
+        <Text style={tw`bg-blue-600 text-white text-xs px-2 py-1 rounded-full`}>
+          GraphQL + Tailwind
+        </Text>
+      </View>
 
       <TextInput
         placeholder="Search by shop or skill"
@@ -77,21 +81,21 @@ export default function TechDirectory() {
           setSearch(v);
           setPage(1);
         }}
-        style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 10, marginBottom: 8 }}
+        style={tw`border border-gray-300 rounded-lg p-3 mb-2 bg-white`}
       />
 
-      {!!err && <Text style={{ color: 'red' }}>{err}</Text>}
-      {!err && techs.length === 0 && <Text style={{ color: '#777' }}>No technicians found</Text>}
+      {!!err && <Text style={tw`text-red-600`}>{err}</Text>}
+      {!err && techs.length === 0 && <Text style={tw`text-gray-500`}>No technicians found</Text>}
 
       {techs.map((t, i) => (
         <FadeInCard key={t.id} index={i}>
-          <View style={{ borderWidth: 1, borderColor: '#ddd', borderRadius: 12, padding: 12, marginBottom: 8, backgroundColor: '#fff' }}>
-            <Text style={{ fontWeight: 'bold', fontSize: 16 }}>{t.shopName}</Text>
-            <Text style={{ color: '#555' }}>{t.skills || 'No skills listed'}</Text>
-            {!!t.address && <Text style={{ color: '#777', fontSize: 12 }}>{t.address}</Text>}
+          <View style={tw`border border-gray-200 rounded-xl p-3 mb-2 bg-white shadow-sm`}>
+            <Text style={tw`font-bold text-base`}>{t.shopName}</Text>
+            <Text style={tw`text-gray-600`}>{t.skills || 'No skills listed'}</Text>
+            {!!t.address && <Text style={tw`text-gray-500 text-xs`}>{t.address}</Text>}
             <StarRating key={`${t.id}-${t.avgRating}`} value={t.avgRating} readOnly size={20} />
             {t.reviews.slice(0, 2).map((r, j) => (
-              <Text key={j} style={{ fontSize: 12, color: '#444', marginTop: 2 }}>
+              <Text key={j} style={tw`text-xs text-gray-700 mt-1`}>
                 {`★${r.rating} ${r.comment || ''}`}
               </Text>
             ))}
@@ -99,19 +103,19 @@ export default function TechDirectory() {
         </FadeInCard>
       ))}
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <View style={tw`flex-row justify-between items-center mt-1`}>
         <TouchableOpacity
           disabled={page <= 1}
           onPress={() => setPage(page - 1)}
-          style={{ padding: 10, backgroundColor: '#e5e7eb', borderRadius: 8, opacity: page <= 1 ? 0.4 : 1 }}
+          style={tw.style('px-3 py-2 bg-gray-200 rounded-lg', page <= 1 && 'opacity-40')}
         >
           <Text>◀ Prev</Text>
         </TouchableOpacity>
-        <Text>{`Page ${page} of ${totalPages} · ${total} total`}</Text>
+        <Text style={tw`text-gray-700`}>{`Page ${page} of ${totalPages} · ${total} total`}</Text>
         <TouchableOpacity
           disabled={page >= totalPages}
           onPress={() => setPage(page + 1)}
-          style={{ padding: 10, backgroundColor: '#e5e7eb', borderRadius: 8, opacity: page >= totalPages ? 0.4 : 1 }}
+          style={tw.style('px-3 py-2 bg-gray-200 rounded-lg', page >= totalPages && 'opacity-40')}
         >
           <Text>Next ▶</Text>
         </TouchableOpacity>
