@@ -1,3 +1,4 @@
+import RepairAssistant from './components/RepairAssistant';
 import TechDirectory from './components/TechDirectory';
 import FadeInCard from './components/FadeInCard';
 import TechMap from './components/TechMap';
@@ -393,6 +394,7 @@ function Home({ token, user, onLogout }: any) {
       {!!msg && <Text style={s.hint}>{msg}</Text>}
 
       <TechDirectory />
+      <RepairAssistant token={token} />
       <Text style={s.label}>{isTech ? 'Open requests' : 'My requests'}</Text>
       {items.length === 0 && <Text style={s.hint}>Nothing here yet</Text>}
       {items.map(r => (
